@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievements — M Star Silambam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0d0e;
+    --panel:#171a1b;
+    --panel-2:#1e2223;
+    --gold:#d9a543;
+    --gold-2:#e9c878;
+    --cream:#f4efe6;
+    --muted:#9aa3a6;
+    --line:rgba(244,239,230,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--cream); font-family:'Inter',sans-serif; line-height:1.6;
+    padding: 40px 4%; max-width: 800px; margin: 0 auto;
+  }
+  h1{font-family:'Playfair Display',serif; font-size: 3rem; margin-bottom: 20px; color: var(--gold);}
+  .back-link{display: inline-block; margin-bottom: 40px; color: var(--muted); text-decoration: none; font-weight: 600;}
+  .back-link:hover{color: var(--gold);}
+  .list{display: flex; flex-direction: column; gap: 20px;}
+  .item{background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 25px;}
+  .item h3{margin-bottom: 10px; color: var(--gold-2);}
+  .item p{color: var(--muted); margin-bottom: 15px;}
+  .item a{color: var(--gold); text-decoration: underline; font-weight: 700;}
+  .empty{color: var(--muted); text-align: center; margin-top: 50px;}
+</style>
+</head>
+<body>
+  <a href="index.html" class="back-link">&larr; Back to Home</a>
+  <h1>Achievements</h1>
+  <div id="list" class="list"></div>
+
+  <script src="data.js"></script>
+  <script>
+    const data = getData();
+    const listDiv = document.getElementById('list');
+    if (data.achievements && data.achievements.length > 0) {
+      listDiv.innerHTML = data.achievements.map(item => `
+        <div class="item">
+          <h3>${item.title}</h3>
+          <p>${item.description}</p>
+          ${item.link ? `<a href="${item.link}" target="_blank">View Link &rarr;</a>` : ''}
+        </div>
+      `).join('');
+    } else {
+      listDiv.innerHTML = '<p class="empty">No achievements yet.</p>';
+    }
+  </script>
+</body>
+</html>

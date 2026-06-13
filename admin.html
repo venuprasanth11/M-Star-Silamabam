@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instructor Login — M Star Silambam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0d0e;
+    --panel:#171a1b;
+    --panel-2:#1e2223;
+    --gold:#d9a543;
+    --gold-2:#e9c878;
+    --cream:#f4efe6;
+    --ink:#1a1c1d;
+    --muted:#9aa3a6;
+    --line:rgba(244,239,230,0.08);
+    --red:#e0524f;
+    --green:#7fc6a4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--cream); font-family:'Inter',sans-serif; line-height:1.6;
+  }
+  h1,h2,h3{font-family:'Playfair Display',serif; font-weight:700;}
+  button{font-family:inherit; cursor:pointer;}
+  input, select, textarea{
+    width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--cream);
+    padding:10px 12px; border-radius:6px; font-family:inherit; font-size:0.92rem;
+  }
+  label{display:block; font-size:0.78rem; font-weight:700; letter-spacing:1px; color:var(--muted); margin-bottom:6px; text-transform:uppercase;}
+  a{color:var(--gold);}
+
+  .btn{
+    display:inline-block; padding:11px 22px; border-radius:6px; font-weight:700; font-size:0.9rem;
+    border:1px solid transparent; transition:transform .15s, background .2s;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-gold{background:var(--gold); color:var(--ink);}
+  .btn-gold:hover{background:var(--gold-2);}
+  .btn-dark{background:var(--panel-2); color:var(--cream); border-color:var(--line);}
+  .btn-red{background:transparent; border-color:var(--red); color:var(--red); padding:8px 14px; font-size:0.82rem;}
+  .btn-red:hover{background:var(--red); color:var(--ink);}
+  .btn-small{padding:8px 14px; font-size:0.82rem;}
+
+  /* === LOGIN === */
+  .login-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background: radial-gradient(circle at 30% 20%, rgba(217,165,67,0.08), transparent 50%), var(--bg);
+  }
+  .login-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:44px; max-width:400px; width:100%;
+  }
+  .login-card .logo{
+    width:56px; height:56px; border-radius:50%;
+    object-fit:cover; margin-bottom:18px;
+    box-shadow:0 0 0 1px rgba(244,239,230,0.25);
+  }
+  .login-card h1{font-size:1.6rem; margin-bottom:6px; font-variant-caps:all-small-caps;}
+  .login-card p.sub{color:var(--muted); font-size:0.9rem; margin-bottom:28px;}
+  .login-card label{margin-top:16px;}
+  .login-card label:first-of-type{margin-top:0;}
+  .login-card .btn{width:100%; margin-top:26px; text-align:center;}
+  .login-note{
+    margin-top:18px; font-size:0.8rem; color:var(--muted); text-align:center;
+  }
+  .error-msg{
+    color:var(--red); font-size:0.85rem; margin-top:14px; display:none;
+  }
+
+  /* === DASHBOARD === */
+  #dashboard{display:none;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 4%; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--bg); z-index:50; flex-wrap:wrap; gap:14px;
+  }
+  .topbar h1{font-size:1.3rem; font-variant-caps:all-small-caps;}
+  .topbar .actions{display:flex; gap:12px; flex-wrap:wrap;}
+
+  .layout{display:flex; max-width:1400px; margin:0 auto;}
+  .sidebar{
+    width:220px; flex-shrink:0; padding:24px 16px; border-right:1px solid var(--line);
+    position:sticky; top:73px; align-self:flex-start; height:calc(100vh - 73px); overflow:auto;
+  }
+  .sidebar a{
+    display:block; padding:10px 12px; border-radius:6px; color:var(--cream); font-size:0.9rem;
+    font-weight:600; margin-bottom:4px; text-decoration:none;
+  }
+  .sidebar a:hover{background:var(--panel-2); color:var(--gold);}
+
+  .content{flex:1; padding:24px 4% 80px; min-width:0;}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:28px; margin-bottom:28px;
+  }
+  .panel h2{font-size:1.3rem; margin-bottom:6px; font-variant-caps:all-small-caps;}
+  .panel .desc{color:var(--muted); font-size:0.88rem; margin-bottom:22px;}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;}
+  .field{margin-bottom:16px;}
+
+  .item-row{
+    border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:14px;
+    background:var(--panel-2); position:relative;
+  }
+  .item-row .row-top{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;
+  }
+  .item-row .row-top span{font-weight:700; color:var(--gold); font-size:0.85rem;}
+  .checkbox-row{display:flex; align-items:center; gap:10px; margin-top:6px;}
+  .checkbox-row input{width:auto;}
+  .checkbox-row label{margin:0; text-transform:none; font-weight:600; color:var(--cream);}
+
+  .toast{
+    position:fixed; bottom:24px; right:24px; background:var(--green); color:var(--ink);
+    padding:14px 22px; border-radius:8px; font-weight:700; font-size:0.9rem;
+    transform:translateY(100px); opacity:0; transition:all .3s; z-index:500;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .grid-2, .grid-3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <img class="logo" src="logo.png" alt="M Star Silambam logo">
+    <h1>Instructor Login</h1>
+    <p class="sub">Manage announcements, classes, videos, products, gallery and more.</p>
+    <div id="usernameField" style="display:none;">
+      <label for="loginUser">Username</label>
+      <input id="loginUser" type="text" placeholder="9994593130">
+    </div>
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" placeholder="••••••••">
+    <div class="error-msg" id="loginError">Please enter a username and password.</div>
+    <button class="btn btn-gold" id="loginBtn">Login</button>
+    <p class="login-note">This panel edits content stored in this browser only.</p>
+    <p class="login-note"><a href="index.html">&larr; Back to site</a></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topbar">
+    <h1>Instructor Dashboard</h1>
+    <div class="actions">
+      <a class="btn btn-dark btn-small" href="index.html">View Site</a>
+      <button class="btn btn-dark btn-small" id="resetBtn">Reset to Defaults</button>
+      <button class="btn btn-gold btn-small" id="saveBtn">Save Changes</button>
+      <button class="btn btn-dark btn-small" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <a href="#announcements">Ticker Bar</a>
+      <a href="#announcement_links">Announcement Page</a>
+      <a href="#achievements">Achievement Page</a>
+      <a href="#videos">Videos</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#products">Shop Products</a>
+      <a href="#donation">Donation</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+    <div class="content">
+
+      <div class="panel">
+        <h2>Note</h2>
+        <p class="desc" style="margin-bottom:0;">
+          Site info, hero text, the live batch card, training programs, and class locations are fixed and not editable here.
+          Star ratings and reviews are submitted directly by students and visitors on the public site and aren't edited here either.
+        </p>
+      </div>
+
+      <!-- TICKER ANNOUNCEMENTS -->
+      <div class="panel" id="announcements">
+        <h2>Ticker Bar Announcements</h2>
+        <p class="desc">These scroll across the ticker bar at the top of the site.</p>
+        <div id="announcementsList"></div>
+        <button class="btn btn-dark btn-small" data-add="announcements">+ Add Ticker Text</button>
+      </div>
+
+      <!-- ANNOUNCEMENT PAGE -->
+      <div class="panel" id="announcement_links">
+        <h2>Announcement Page Links</h2>
+        <p class="desc">These appear on the dedicated Announcements page.</p>
+        <div id="announcement_linksList"></div>
+        <button class="btn btn-dark btn-small" data-add="announcement_links">+ Add Announcement Item</button>
+      </div>
+
+      <!-- ACHIEVEMENT PAGE -->
+      <div class="panel" id="achievements">
+        <h2>Achievement Page Links</h2>
+        <p class="desc">These appear on the dedicated Achievements page.</p>
+        <div id="achievementsList"></div>
+        <button class="btn btn-dark btn-small" data-add="achievements">+ Add Achievement Item</button>
+      </div>
+
+      <!-- VIDEOS -->
+      <div class="panel" id="videos">
+        <h2>Online Videos</h2>
+        <p class="desc">For each video, choose "Link" and paste a YouTube/video URL, OR choose "Upload" and select a video file from your computer.</p>
+        <div id="videosList"></div>
+        <button class="btn btn-dark btn-small" data-add="videos">+ Add Video</button>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="panel" id="gallery">
+        <h2>Gallery</h2>
+        <p class="desc">Upload a photo for each item and write a caption. Check "Pin to homepage slider" for photos you want shown there — only the first 6 pinned photos appear in the public slideshow.</p>
+        <div class="field" style="margin-bottom:20px;">
+          <div class="checkbox-row">
+            <input type="checkbox" id="f_galleryAutoAdjust">
+            <label>Auto Adjust (Show full photo without cropping)</label>
+          </div>
+        </div>
+        <div id="galleryList"></div>
+        <button class="btn btn-dark btn-small" data-add="gallery">+ Add Gallery Item</button>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="panel" id="products">
+        <h2>Shop Products</h2>
+        <p class="desc">Category code (e.g. DS, SS) groups products under the shop banners. Upload a product photo for each item.</p>
+        <div id="productsList"></div>
+        <button class="btn btn-dark btn-small" data-add="products">+ Add Product</button>
+      </div>
+
+      <!-- DONATION -->
+      <div class="panel" id="donation">
+        <h2>Donation Box</h2>
+        <div class="field"><label>Title</label><input id="f_donTitle"></div>
+        <div class="field"><label>Description</label><textarea id="f_donText" rows="2"></textarea></div>
+        <div class="field"><label>GPay / UPI ID</label><input id="f_donUpi"></div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="panel" id="contact">
+        <h2>Contact &amp; Social Links</h2>
+        <div class="field"><label>Intro Text</label><textarea id="f_conIntro" rows="2"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label>Phone (display)</label><input id="f_conPhone"></div>
+          <div class="field"><label>WhatsApp Number (with country code)</label><input id="f_conWhatsapp"></div>
+          <div class="field"><label>Email</label><input id="f_conEmail"></div>
+          <div class="field"><label>Address</label><input id="f_conAddress"></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Instagram URL</label><input id="f_conInsta"></div>
+          <div class="field"><label>YouTube URL</label><input id="f_conYoutube"></div>
+          <div class="field"><label>Facebook URL</label><input id="f_conFacebook"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script src="data.js"></script>
+<script>
+let data = getData();
+
+/* === LOGIN === */
+const loginWrap = document.getElementById('loginWrap');
+const dashboard = document.getElementById('dashboard');
+const SESSION_KEY = 'mstar_admin_logged_in';
+
+if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+  showDashboard();
+}
+
+const ADMIN_USERNAME = "9994593130";
+const ADMIN_PASSWORD = "Mani2026";
+
+document.getElementById('loginBtn').addEventListener('click', () => {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginError');
+  if (pass !== ADMIN_PASSWORD) {
+    err.textContent = 'Incorrect password.';
+    err.style.display = 'block';
+    document.getElementById('usernameField').style.display = 'block';
+    return;
+  }
+  if (user !== ADMIN_USERNAME) {
+    err.textContent = 'Incorrect username.';
+    err.style.display = 'block';
+    document.getElementById('usernameField').style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  sessionStorage.setItem(SESSION_KEY, 'true');
+  showDashboard();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  loginWrap.style.display = 'flex';
+  dashboard.style.display = 'none';
+});
+
+function showDashboard(){
+  loginWrap.style.display = 'none';
+  dashboard.style.display = 'block';
+  renderAll();
+}
+
+/* === TOAST === */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* === SIMPLE FIELD BINDINGS === */
+function renderSimpleFields(){
+  document.getElementById('f_donTitle').value = data.donation.title;
+  document.getElementById('f_donText').value = data.donation.text;
+  document.getElementById('f_donUpi').value = data.donation.upi;
+
+  document.getElementById('f_conIntro').value = data.contact.intro;
+  document.getElementById('f_conPhone').value = data.contact.phone;
+  document.getElementById('f_conWhatsapp').value = data.contact.whatsapp;
+  document.getElementById('f_conEmail').value = data.contact.email;
+  document.getElementById('f_conAddress').value = data.contact.address;
+  document.getElementById('f_conInsta').value = data.contact.instagram;
+  document.getElementById('f_conYoutube').value = data.contact.youtube;
+  document.getElementById('f_conFacebook').value = data.contact.facebook;
+  document.getElementById('f_galleryAutoAdjust').checked = !!data.galleryAutoAdjust;
+}
+
+function collectSimpleFields(){
+  data.donation.title = document.getElementById('f_donTitle').value;
+  data.donation.text = document.getElementById('f_donText').value;
+  data.donation.upi = document.getElementById('f_donUpi').value;
+
+  data.contact.intro = document.getElementById('f_conIntro').value;
+  data.contact.phone = document.getElementById('f_conPhone').value;
+  data.contact.whatsapp = document.getElementById('f_conWhatsapp').value;
+  data.contact.email = document.getElementById('f_conEmail').value;
+  data.contact.address = document.getElementById('f_conAddress').value;
+  data.contact.instagram = document.getElementById('f_conInsta').value;
+  data.contact.youtube = document.getElementById('f_conYoutube').value;
+  data.contact.facebook = document.getElementById('f_conFacebook').value;
+  data.galleryAutoAdjust = document.getElementById('f_galleryAutoAdjust').checked;
+}
+
+/* === LIST EDITORS === */
+const LIST_CONFIG = {
+  announcements: { kind: 'string', label: 'Announcement text', listId: 'announcementsList',
+    template: () => 'New announcement' },
+  announcement_links: { kind:'object', listId:'announcement_linksList', fields:[
+      {name:'title', label:'Title', type:'text'},
+      {name:'description', label:'Description', type:'text'},
+      {name:'link', label:'Link URL', type:'text'}
+    ], template: () => ({title:'New Announcement', description:'', link:''}) },
+  achievements: { kind:'object', listId:'achievementsList', fields:[
+      {name:'title', label:'Title', type:'text'},
+      {name:'description', label:'Description', type:'text'},
+      {name:'link', label:'Link URL', type:'text'}
+    ], template: () => ({title:'New Achievement', description:'', link:''}) },
+  videos: { kind:'object', listId:'videosList', fields:[
+      {name:'title', label:'Title', type:'text'},
+      {name:'level', label:'Level', type:'text'},
+      {name:'duration', label:'Duration', type:'text'},
+      {name:'sourceType', label:'Source', type:'select', options:[
+        {value:'link', label:'Video Link (YouTube / URL)'},
+        {value:'upload', label:'Upload Video File'}
+      ]},
+      {name:'url', label:'Video URL (used if Source = Link)', type:'text'},
+      {name:'fileData', label:'Upload Video File (used if Source = Upload)', type:'file', accept:'video/*'},
+      {name:'locked', label:'Members only (locked)', type:'checkbox'}
+    ], template: () => ({title:'New Video', level:'FOUNDATION', duration:'', sourceType:'link', url:'', fileData:'', locked:false}) },
+  gallery: { kind:'object', listId:'galleryList', fields:[
+      {name:'image', label:'Photo', type:'file', accept:'image/*'},
+      {name:'caption', label:'Caption', type:'text'},
+      {name:'pinned', label:'Pin to homepage slider (max 6 shown)', type:'checkbox'}
+    ], template: () => ({caption:'New photo', image:'', pinned:false}) },
+  products: { kind:'object', listId:'productsList', fields:[
+      {name:'image', label:'Product Photo', type:'file', accept:'image/*'},
+      {name:'name', label:'Product Name', type:'text'},
+      {name:'price', label:'Price (₹)', type:'number'},
+      {name:'category', label:'Category Code (e.g. DS, SS)', type:'text'}
+    ], template: () => ({name:'New Product', price:0, category:'DS', image:''}) }
+};
+
+function attachFileHandlers(){
+  document.querySelectorAll('input[type="file"]').forEach(input => {
+    input.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        input.dataset.filedata = reader.result;
+        toast("File loaded (Save to apply)");
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+}
+
+function renderList(key){
+  const conf = LIST_CONFIG[key];
+  const list = document.getElementById(conf.listId);
+  list.innerHTML = '';
+  const items = data[key] || [];
+  items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    let html = `<div class="row-top"><span>#${idx+1}</span> <button class="btn btn-red btn-small" onclick="removeItem('${key}', ${idx})">Remove</button></div>`;
+    if (conf.kind === 'string') {
+      html += `<input type="text" value="${item}" data-key="${key}" data-idx="${idx}">`;
+    } else {
+      conf.fields.forEach(f => {
+        const val = item[f.name] || '';
+        html += `<div class="field"><label>${f.label}</label>`;
+        if (f.type === 'select') {
+          html += `<select data-key="${key}" data-idx="${idx}" data-field="${f.name}">`;
+          f.options.forEach(o => html += `<option value="${o.value}" ${o.value===val?'selected':''}>${o.label}</option>`);
+          html += `</select>`;
+        } else if (f.type === 'checkbox') {
+          html += `<div class="checkbox-row"><input type="checkbox" data-key="${key}" data-idx="${idx}" data-field="${f.name}" ${val?'checked':''}> <label>Enabled</label></div>`;
+        } else if (f.type === 'file') {
+          html += `<input type="file" accept="${f.accept}" data-key="${key}" data-idx="${idx}" data-field="${f.name}">`;
+          if (val) html += `<p style="font-size:0.7rem; color:var(--green); margin-top:4px;">Current file: ${val.substring(0,30)}...</p>`;
+        } else {
+          html += `<input type="${f.type}" value="${val}" data-key="${key}" data-idx="${idx}" data-field="${f.name}">`;
+        }
+        html += `</div>`;
+      });
+    }
+    row.innerHTML = html;
+    list.appendChild(row);
+  });
+  attachFileHandlers();
+}
+
+window.removeItem = (key, idx) => {
+  data[key].splice(idx, 1);
+  renderList(key);
+};
+
+function collectList(key){
+  const conf = LIST_CONFIG[key];
+  const items = [];
+  const rows = document.getElementById(conf.listId).querySelectorAll('.item-row');
+  rows.forEach((row, idx) => {
+    if (conf.kind === 'string') {
+      items.push(row.querySelector('input').value);
+    } else {
+      const obj = {};
+      conf.fields.forEach(f => {
+        const el = row.querySelector(`[data-field="${f.name}"]`);
+        if (f.type === 'checkbox') obj[f.name] = el.checked;
+        else if (f.type === 'file') obj[f.name] = el.dataset.filedata || data[key][idx][f.name] || '';
+        else obj[f.name] = el.value;
+      });
+      items.push(obj);
+    }
+  });
+  data[key] = items;
+}
+
+document.querySelectorAll('[data-add]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.add;
+    if (!data[key]) data[key] = [];
+    data[key].push(LIST_CONFIG[key].template());
+    renderList(key);
+  });
+});
+
+function renderAll(){
+  renderSimpleFields();
+  Object.keys(LIST_CONFIG).forEach(renderList);
+}
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  collectSimpleFields();
+  Object.keys(LIST_CONFIG).forEach(collectList);
+  saveData(data);
+  toast("Changes saved to browser!");
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm("Reset everything to original demo defaults? This will clear your changes.")) {
+    resetData();
+    location.reload();
+  }
+});
+</script>
+</body>
+</html>
